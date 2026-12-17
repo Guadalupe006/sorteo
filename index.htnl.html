@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gran Sorteo – Mesa Navideña</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#20252b;background:#f5f7f5}
+*{box-sizing:border-box}body{margin:0}
+.wrap{max-width:1100px;margin:auto;padding:16px}
+.hero{background:#145b3b;color:#fff;padding:24px 18px;border-radius:18px;text-align:center;position:relative}
+.hero h1{margin:0;font-size:clamp(25px,5vw,38px)}.hero p{margin:8px 0 0}
+.conn{position:absolute;top:10px;right:12px;display:flex;gap:8px;align-items:center;font-size:12px}
+.conn .pillc{background:#ffffff22;border-radius:20px;padding:4px 10px;display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:#aaa}.dot.ok{background:#5bf08c}.dot.err{background:#ff6b6b}
+.conn button{width:auto;padding:4px 10px;font-size:12px;background:#ffffff22;border:0;color:#fff;border-radius:20px}
+.card{background:#fff;border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 2px 12px #0000000c}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.field{flex:1;min-width:180px}
+label{display:block;font-weight:650;margin:5px 0}
+input,select,button{font:inherit;padding:11px 12px;border:1px solid #cbd5ce;border-radius:10px;width:100%}
+button{background:#145b3b;color:#fff;border:0;font-weight:700;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+button.secondary{background:#e9f1ec;color:#145b3b}button.warn{background:#a43b32}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{background:#f1f5f2;border-radius:12px;padding:12px;text-align:center}.stat b{display:block;font-size:24px}
+.legend{display:flex;flex-wrap:wrap;gap:8px}.tag{padding:6px 9px;border-radius:8px;font-size:13px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
+.num{padding:8px 2px;border-radius:7px;text-align:center;font-size:13px;font-weight:750;border:1px solid #00000012;min-width:0}
+.available{cursor:pointer}.reserved{background:#9ca3af!important;color:#111!important}
+.sold{background:#343a40!important;color:#fff!important}.selected{outline:3px solid #111;outline-offset:1px}
+.note{font-size:13px;color:#58635d;line-height:1.45}.hidden{display:none!important}
+.community-title{font-weight:800;margin:14px 0 8px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1;min-width:160px}
+.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf2ee;font-size:12px}
+.tabs{display:flex;gap:4px;background:#e9f1ec;border-radius:13px;padding:4px;margin:14px 0}
+.tabs button{background:transparent;color:#145b3b;flex:1;border-radius:10px}
+.tabs button.on{background:#145b3b;color:#fff}
+.panel{display:none}.panel.on{display:block}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;padding:8px;font-size:12px;color:#58635d;text-transform:uppercase;border-bottom:1px solid #dde5df}
+td{padding:9px 8px;border-bottom:1px solid #eef2ef}
+td button{padding:5px 9px;font-size:12px;width:auto}
+.tbl{overflow-x:auto}
+.winner{background:#fff8e1;border:1px solid #f0d37a;border-radius:12px;padding:14px;margin:8px 0;display:flex;gap:14px;align-items:center}
+.winner b{font-size:28px;color:#145b3b}
+.winner .wc{font-size:12px;font-weight:800;text-transform:uppercase;color:#58635d}
+.wabtn{display:inline-block;background:#1fa855;color:#fff;font-weight:700;text-decoration:none;border-radius:10px;padding:11px 14px;text-align:center}
+td .wabtn{padding:5px 9px;font-size:12px}
+#sendBox{margin-top:10px}
+#overlay{position:fixed;inset:0;background:#000000d0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+#overlay .box{background:#fff;border-radius:18px;max-width:480px;width:100%;padding:24px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(80px);opacity:0;transition:.25s;background:#145b3b;color:#fff;padding:11px 18px;border-radius:10px;font-weight:600;z-index:99;max-width:90vw}
+#toast.show{transform:translateX(-50%);opacity:1}#toast.er{background:#a43b32}
+@media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}.num{font-size:12px;padding:8px 1px}.conn{position:static;justify-content:center;margin-bottom:10px}}
+#inapp{position:fixed;inset:0;background:#145b3bf5;color:#fff;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;overflow-y:auto}
+#inapp .box{max-width:420px;width:100%}
+#inapp h2{margin:0 0 10px}#inapp p{line-height:1.5;margin:8px 0}
+#inapp button,#inapp a.big{display:block;width:100%;margin:10px 0;padding:14px;border-radius:12px;border:0;font:inherit;font-weight:800;text-decoration:none;background:#fff;color:#145b3b;cursor:pointer}
+#inapp .ghost{background:transparent!important;color:#fff!important;border:1px solid #ffffff88!important;font-weight:600!important}
+#inapp ol{text-align:left;margin:8px 0;padding-left:22px;line-height:1.6}
+@media print{.conn,.tabs,#overlay,.noprint{display:none!important}}
+</style></head>
+<body>
+
+<div id="inapp" class="hidden"><div class="box">
+  <h2>🎄 Abrilo en tu navegador</h2>
+  <p>Estás dentro de WhatsApp (o de otra app) y desde acá <b>la página no funciona bien</b>. Abrila en Chrome o Safari:</p>
+  <a id="inappIntent" class="big hidden" href="#">🌐 Abrir en Chrome</a>
+  <button onclick="copyLink()">📋 Copiar enlace</button>
+  <p style="color:#fff">Si el botón no anda:</p>
+  <ol><li>Tocá los <b>⋮ tres puntos</b> (Android) o el ícono de <b>compartir / brújula</b> (iPhone), arriba o abajo.</li><li>Elegí <b>“Abrir en Chrome”</b> / <b>“Abrir en el navegador”</b> / <b>“Abrir en Safari”</b>.</li></ol>
+  <button class="ghost" onclick="$('inapp').classList.add('hidden')">Continuar de todos modos</button>
+</div></div>
+<div id="overlay" class="hidden"><div class="box">
+  <h2 style="margin-top:0">⚙️ Configuración inicial</h2>
+  <p class="note">Se hace una sola vez por dispositivo. Todos los administradores usan la <b>misma API Key y el mismo Bin ID</b>, así ven los mismos números en tiempo real.</p>
+  <details class="note" style="margin:10px 0"><summary style="cursor:pointer;color:#145b3b;font-weight:700">¿Cómo consigo la API Key gratis?</summary>
+    <p>1. Entrá a <a href="https://jsonbin.io" target="_blank">jsonbin.io</a> y creá una cuenta gratis.<br>2. En <b>API Keys</b> copiá la <b>Master Key</b>.<br>3. Dejá el Bin ID vacío la primera vez: se crea solo y te lo muestra para copiar.<br>4. Pasales a los demás administradores este mismo HTML, la Master Key y el Bin ID.</p></details>
+  <label for="cfgKey">API Key de JSONBin (Master Key)</label>
+  <input type="password" id="cfgKey" placeholder="$2a$10$..." autocomplete="off">
+  <label class="note" style="font-weight:400"><input type="checkbox" style="width:auto;margin-right:6px" onchange="$('cfgKey').type=this.checked?'text':'password'">Ver clave</label>
+  <label for="cfgBin">Bin ID <span class="note">(vacío = crear uno nuevo)</span></label>
+  <input id="cfgBin" placeholder="Dejar vacío la primera vez">
+  <div id="genBox">
+    <p class="note" style="margin-top:12px">Solo se usa al <b>crear</b> un bin nuevo: datos del administrador general.</p>
+    <div class="row"><div class="field"><label for="cfgGenName">Nombre admin. general</label><input id="cfgGenName" value="Hugo Asid"></div>
+    <div class="field"><label for="cfgGenCode">Código admin. general</label><input id="cfgGenCode" value="0001"></div></div>
+  </div>
+  <div class="actions" style="margin-top:14px"><button id="setupBtn" onclick="doSetup()">✅ Guardar y comenzar</button><button class="secondary" id="cancelSetup" onclick="closeSetup()">Cancelar</button></div>
+  <p id="setupmsg" class="note"></p>
+</div></div>
+<div id="toast"></div>
+
+<main class="wrap">
+<header class="hero">
+  <div class="conn"><span class="pillc"><span class="dot" id="dot"></span><span id="connLbl">—</span></span><button onclick="cargar(true)">🔄</button><button onclick="openSetup()">⚙️</button></div>
+  <h1>🎄 GRAN SORTEO<br>MESA NAVIDEÑA</h1><p>Parroquia María Auxiliadora de Los Corralitos</p><p><strong>Valor por número: $4.000</strong></p>
+</header>
+
+<section class="card"><h2 style="margin-top:0">Acceso de administración</h2>
+  <div id="loginForm">
+  <p class="note">Elegí tu comunidad, escribí tu nombre y apellido e ingresá el <b>código de tu comunidad</b> (te lo da el administrador general). Los administradores generales entran con “ADMINISTRADOR GENERAL”.</p>
+  <div class="row"><div class="field"><label for="community">Comunidad a la que pertenecés</label><select id="community"></select></div>
+  <div class="field"><label for="adminName">Tu nombre y apellido</label><input id="adminName" placeholder="Nombre del administrador"></div></div>
+  <div class="row"><div class="field"><label for="code">Código</label><input id="code" type="password" placeholder="Código de tu comunidad"></div>
+  <div class="field"><label>&nbsp;</label><button onclick="login()">Ingresar</button></div>
+  </div>
+  </div>
+  <p id="loginmsg" class="note"></p>
+  <div class="row"><span id="session" class="pill hidden"></span><button id="logoutBtn" class="secondary hidden" style="width:auto" onclick="logout()">Salir</button></div>
+</section>
+
+<section class="card"><h2 style="margin-top:0">Estado general</h2>
+  <div class="stats">
+    <div class="stat"><b id="availableCount">600</b>Disponibles</div><div class="stat"><b id="reservedCount">0</b>Reservados</div><div class="stat"><b id="soldCount">0</b>Vendidos</div>
+    <div class="stat"><b id="raised">$0</b>Recaudación confirmada</div><div class="stat"><b id="transferCount">0</b>Pagos por transferencia</div><div class="stat"><b id="cashCount">0</b>Pagos en efectivo</div>
+  </div>
+</section>
+
+<div class="tabs">
+  <button class="on" onclick="tab('numeros',this)">🔢 Números</button>
+  <button onclick="tab('lista',this)">📋 Lista</button>
+  <button onclick="tab('sorteo',this)">🏆 Sortear</button>
+</div>
+
+<div class="panel on" id="p-numeros">
+<section class="card"><h2 style="margin-top:0">Números por comunidad</h2><div class="legend" id="legend"></div>
+  <p class="note">Color = disponible · Gris = reservado por 2 horas · Gris oscuro = vendido. Se sincroniza solo cada minuto.</p><div id="boards"></div></section>
+
+<section class="card"><h2 style="margin-top:0">Registrar una reserva o venta</h2>
+  <p class="note">Seleccioná un número disponible en la grilla. Solo un administrador autorizado puede registrar la operación. Al registrar, aparece un botón para enviarle al comprador por WhatsApp su número y el medio de pago.</p>
+  <div class="row"><div class="field"><label for="buyer">Nombre y apellido del comprador</label><input id="buyer" placeholder="Nombre y apellido" autocomplete="off"></div>
+  <div class="field"><label for="phone">Teléfono del comprador</label><input id="phone" type="tel" inputmode="tel" placeholder="Código de área + número (ej: 261 4123456)" autocomplete="off"></div>
+  <div class="field"><label for="chosen">Número seleccionado</label><input id="chosen" readonly placeholder="Tocá un número disponible"></div></div>
+  <div class="row" style="margin-top:10px"><div class="field"><label>Transferencia</label><input value="Alias: p.auxiliadora · $4.000" readonly></div></div>
+  <div class="actions" style="margin-top:10px">
+    <button onclick="reserve()">Reservar por 2 horas</button><button onclick="confirmSale('transferencia')">Confirmar transferencia</button><button onclick="confirmSale('efectivo')">💵 Efectivo</button>
+    <button class="secondary" onclick="releaseNum()">Liberar reserva</button><button class="warn" onclick="deleteRecord()">Eliminar registro (solo administrador general)</button></div>
+  <p id="actionmsg" class="note"></p>
+  <div id="sendBox"></div></section>
+
+<section class="card hidden" id="addCard"><h2 style="margin-top:0">Agregar números a una comunidad</h2>
+  <p class="note">Solo administradores generales. Si a una comunidad se le acaban los números, sumá más acá. Se numeran a continuación del último que existe (601, 602, …) y quedan dentro de esa comunidad.</p>
+  <div class="row"><div class="field"><label for="addCom">Comunidad</label><select id="addCom"></select></div>
+  <div class="field"><label for="addQty">Cantidad de números nuevos</label><input id="addQty" type="number" min="1" max="100" value="10"></div>
+  <div class="field"><label>&nbsp;</label><button onclick="addNumbers()">➕ Agregar números</button></div></div>
+  <p id="addmsg" class="note"></p></section>
+
+<section class="card hidden" id="genCard"><h2 style="margin-top:0">👑 Administración general</h2>
+  <p class="note">Solo los administradores generales ven y usan esto. Administradores generales actuales: <b id="genList"></b></p>
+  <div class="row"><div class="field"><label for="genName">Nombre y apellido</label><input id="genName" placeholder="Nuevo administrador general"></div>
+  <div class="field"><label for="genCode">Código (mín. 4)</label><input id="genCode" type="password"></div>
+  <div class="field"><label>&nbsp;</label><button onclick="addGeneral()">➕ Agregar administrador general</button></div></div>
+  <div class="row" style="margin-top:10px"><div class="field"><label for="myNewCode">Cambiar mi código</label><input id="myNewCode" type="password" placeholder="Nuevo código (mín. 4)"></div>
+  <div class="field"><label>&nbsp;</label><button class="secondary" onclick="changeMyCode()">Cambiar mi código</button></div>
+  <div class="field"><label>&nbsp;</label><button class="warn" onclick="wipeAll()">🗑️ Borrar todos los registros y el sorteo</button></div></div>
+  <h3 style="margin:16px 0 6px">Códigos de las comunidades</h3>
+  <p class="note">Todos los administradores de una comunidad entran con el mismo código. Pasale a cada comunidad el suyo; podés cambiarlo cuando quieras.</p>
+  <div id="codesList" class="note" style="margin-bottom:8px;line-height:1.9"></div>
+  <div class="row"><div class="field"><label for="codeCom">Comunidad</label><select id="codeCom"></select></div>
+  <div class="field"><label for="codeNew">Nuevo código (mín. 4)</label><input id="codeNew"></div>
+  <div class="field"><label>&nbsp;</label><button class="secondary" onclick="setCommunityCode()">Cambiar código de la comunidad</button></div></div>
+  <p id="genmsg" class="note"></p></section>
+
+<section class="card noprint"><h2 style="margin-top:0">Compartir disponibilidad</h2>
+  <p class="note">Copiá el listado de números disponibles y mandalo por WhatsApp.</p>
+  <div class="actions"><button class="secondary" onclick="shareWA()">📲 Enviar por WhatsApp</button><button class="secondary" onclick="copyAvail()">📋 Copiar disponibilidad</button><button class="secondary" onclick="window.print()">🖨️ Imprimir / PDF</button></div></section>
+</div>
+
+<div class="panel" id="p-lista">
+<section class="card"><h2 style="margin-top:0">Registros</h2>
+  <p class="note" id="listnote">Ingresá como administrador para ver los registros.</p>
+  <div class="row"><div class="field"><input id="filtro" placeholder="Filtrar por nombre, número, teléfono, administrador…" oninput="renderLista()"></div>
+  <div class="field" style="flex:0 0 200px"><button class="secondary" onclick="exportData()">📤 Exportar CSV</button></div></div>
+  <div class="tbl" style="margin-top:10px"><table><thead><tr><th>#</th><th>Comunidad</th><th>Estado</th><th>Comprador</th><th>Teléfono</th><th>Pago</th><th>Vendido por</th><th></th></tr></thead><tbody id="tBody"></tbody></table></div>
+</section></div>
+
+<div class="panel" id="p-sorteo">
+<section class="card"><h2 style="margin-top:0">Realizar sorteo</h2>
+  <p class="note">Se sortea <b>un número ganador por comunidad</b> (7 en total). En cada comunidad participan solo los números <b>vendidos</b>. Únicamente el administrador general puede sortear; el resultado queda guardado y lo ven todos.</p>
+  <div class="row"><div class="field" style="max-width:260px"><button onclick="sortear()">🎲 ¡Sortear una por comunidad!</button></div></div>
+  <div id="resSorteo" style="margin-top:14px"></div></section></div>
+
+<footer class="note" style="text-align:center;padding:10px">Los datos se guardan en la nube (JSONBin) y se comparten entre todos los administradores con la misma API Key y Bin ID.</footer>
+</main>
+
+<script>
+const BIN_API='https://api.jsonbin.io/v3',SK='mesaNavidadCfg_v1',SS='mesaNavidadSess_v1';
+const PRICE=4000,HOLD=2*60*60*1000,TOTAL=600,ALIAS='p.auxiliadora';
+const groups=[['Auxiliadora',1,200,'#45b96b'],['Presentación',201,300,'#ed5b58'],['Lourdes',301,400,'#a77ad5'],['Mediadora',401,450,'#f4d34f'],['Santa María',451,500,'#559ce8'],['Sagrado Corazón',501,550,'#ffffff'],['Las Lágrimas',551,600,'#f49a43']];
+const $=id=>document.getElementById(id);
+let LS;try{localStorage.getItem('x');LS=localStorage}catch(e){const _m={};LS={getItem:k=>_m[k]??null,setItem:(k,v)=>{_m[k]=String(v)},removeItem:k=>{delete _m[k]}}}
+let CFG=null,DATA={records:{},admins:{},general:null,sorteo:null,extra:{}},user=null,selected=null,busy=false,timer=null;
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t,er){const e=$('toast');e.textContent=t;e.className='show'+(er?' er':'');clearTimeout(e._t);e._t=setTimeout(()=>e.className=er?'er':'',3500)}
+function msg(t){$('actionmsg').textContent=t}
+/* comunidades con números extra: DATA.extra = {"601":"Auxiliadora", ...} */
+function groupFor(n){const b=groups.find(g=>n>=g[1]&&n<=g[2]);if(b)return b;const c=DATA.extra[n];return groups.find(g=>g[0]===c)||groups[0]}
+function numsOf(g){const a=[];for(let n=g[1];n<=g[2];n++)a.push(n);const ex=Object.keys(DATA.extra).filter(k=>DATA.extra[k]===g[0]).map(Number).sort((x,y)=>x-y);return a.concat(ex)}
+function totalNums(){return TOTAL+Object.keys(DATA.extra).length}
+function norm(d){d=d||{};d.records=d.records||{};d.admins=d.admins||{};d.general=d.general||null;d.sorteo=d.sorteo||null;d.extra=d.extra||{};d.generals=d.generals||[];d.communityCodes=d.communityCodes||{};return d}
+const DEFAULT_GENERALS=[{name:'Guada',code:'guada2026'}];
+function generalList(d){d=d||DATA;const m=new Map(),add=g=>m.set(g.name.trim().toLocaleLowerCase('es'),g);DEFAULT_GENERALS.forEach(add);add(d.general||{name:'Hugo Asid',code:'0001'});(d.generals||[]).forEach(add);return [...m.values()]}
+function slugCode(n){return n.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')}
+function communityCode(c,d){d=d||DATA;return (d.communityCodes&&d.communityCodes[c])||slugCode(c)}
+function findGeneral(name,code,d){const n=String(name||'').trim().toLocaleLowerCase('es');return generalList(d).find(g=>g.code===code&&g.name.toLocaleLowerCase('es')===n)}
+function live(){const now=Date.now(),o={};for(const[n,r]of Object.entries(DATA.records)){if(r.status==='reserved'&&r.expires<=now)continue;o[n]=r}return o}
+function purge(d){const now=Date.now();for(const n of Object.keys(d.records)){const r=d.records[n];if(r.status==='reserved'&&r.expires<=now)delete d.records[n]}}
+const isGeneral=()=>user&&user.role==='general';
+function canSee(g){return isGeneral()||(user&&user.community===g[0])}
+
+/* ───── nube ───── */
+async function api(method,body){
+  const r=await fetch(`${BIN_API}/b/${CFG.binId}${method==='GET'?'/latest':''}`,{method,headers:{'Content-Type':'application/json','X-Master-Key':CFG.key,'X-Bin-Meta':'false'},body:body?JSON.stringify(body):undefined});
+  if(r.status===429)throw new Error('Demasiadas conexiones simultáneas. Probá de nuevo en unos segundos.');
+  if(!r.ok){let m=r.statusText;try{m=(await r.json()).message||m}catch{}throw new Error(m)}
+  const j=await r.json();return norm(j.record||j)
+}
+function setConn(s){$('dot').className='dot '+(s==='ok'?'ok':s==='err'?'err':'');$('connLbl').textContent=s==='ok'?'Conectado':s==='err'?'Sin conexión':'Cargando…'}
+async function cargar(manual){
+  if(!CFG||busy)return;setConn('load');
+  try{DATA=await api('GET');setConn('ok');if(manual)toast('Datos actualizados');restoreSession();render()}
+  catch(e){setConn('err');toast('Error cargando: '+e.message,true)}
+}
+// lee lo más reciente, aplica el cambio y lo guarda (evita pisar ventas de otros)
+async function mutate(fn){
+  if(busy)throw new Error('Esperá un momento, hay una operación en curso.');
+  busy=true;document.querySelectorAll('.actions button').forEach(b=>b.disabled=true);
+  try{const fresh=await api('GET');purge(fresh);const res=fn(fresh);await api('PUT',fresh);DATA=fresh;setConn('ok');render();return res}
+  finally{busy=false;document.querySelectorAll('.actions button').forEach(b=>b.disabled=false)}
+}
+
+/* ───── configuración ───── */
+function openSetup(){if(CFG){$('cfgKey').value=CFG.key;$('cfgBin').value=CFG.binId}$('genBox').classList.toggle('hidden',!!CFG?.binId);$('cancelSetup').classList.toggle('hidden',!CFG);$('overlay').classList.remove('hidden')}
+function closeSetup(){$('overlay').classList.add('hidden')}
+async function doSetup(){
+  const key=$('cfgKey').value.trim();let id=$('cfgBin').value.trim();const m=$('setupmsg');
+  if(!key){m.textContent='Ingresá la API Key de JSONBin.';return}
+  const btn=$('setupBtn');btn.disabled=true;btn.textContent='Conectando…';m.textContent='';
+  try{
+    if(!id){
+      const gn=$('cfgGenName').value.trim()||'Hugo Asid',gc=$('cfgGenCode').value.trim()||'0001';
+      const r=await fetch(`${BIN_API}/b`,{method:'POST',headers:{'Content-Type':'application/json','X-Master-Key':key,'X-Bin-Name':'Mesa Navideña'},body:JSON.stringify({records:{},admins:{},general:{name:gn,code:gc},sorteo:null,extra:{},generals:[],communityCodes:{}})});
+      if(!r.ok){let e={};try{e=await r.json()}catch{}throw new Error(e.message||r.statusText)}
+      id=(await r.json()).metadata.id;m.innerHTML='✅ Bin creado. <b>Guardá este ID y compartilo con los demás administradores:</b><br><code>'+esc(id)+'</code>';
+    }
+    CFG={key,binId:id};LS.setItem(SK,JSON.stringify(CFG));
+    DATA=await api('GET');
+    closeSetup();
+    startApp();toast('Conectado. Bin ID: '+id);
+  }catch(e){m.textContent=/invalid x-master-key|invalid.*key/i.test(e.message)?'JSONBin rechazó la clave. Revisá que sea la MASTER Key (no una Access Key), que empiece con $2a$10$ y que esté completa, sin espacios. Tocá "Ver clave" para comprobar lo que pegaste.':/not found|belong/i.test(e.message)?'Ese Bin ID no existe en la cuenta de esta Master Key. Si es la primera vez, borrá el Bin ID (dejalo vacío) y apretá de nuevo para crear uno nuevo. Si te lo pasó otra persona, revisá que uses la Master Key de la MISMA cuenta que lo creó.':'Error: '+e.message}
+  btn.disabled=false;btn.textContent='✅ Guardar y comenzar';
+}
+function startApp(){
+  clearInterval(timer);cargar();
+  timer=setInterval(()=>{if(!document.hidden)cargar()},60000+Math.floor(Math.random()*15000));
+}
+
+/* ───── acceso ───── */
+function initCommunities(){
+  $('community').innerHTML='<option value="">Seleccionar acceso</option>'+groups.map(g=>`<option value="${esc(g[0])}">${esc(g[0])} (${g[1]}–${g[2]})</option>`).join('')+'<option value="__general__">👑 ADMINISTRADOR GENERAL</option>';
+  $('addCom').innerHTML=groups.map(g=>`<option value="${esc(g[0])}">${esc(g[0])}</option>`).join('')
+}
+function createAdmin(){
+  const community=$('community').value,name=$('adminName').value.trim(),code=$('code').value.trim(),m=$('loginmsg');
+  if(!CFG){m.textContent='Primero configurá la conexión (⚙️).';return}
+  if(!community||community==='__general__'||!name||!code){m.textContent='Elegí tu comunidad e ingresá tu nombre y un código personal.';return}
+  if(code.length<4){m.textContent='El código debe tener al menos 4 caracteres.';return}
+  mutate(d=>{
+    const list=d.admins[community]||[];
+    if(list.length>=10)throw new Error('Esta comunidad ya alcanzó el máximo de 10 administradores.');
+    if(Object.values(d.admins).flat().some(a=>a.code.toLowerCase()===code.toLowerCase())||generalList(d).some(g=>g.code===code))throw new Error('Ese código ya está utilizado. Elegí otro.');
+    list.push({name,code});d.admins[community]=list
+  }).then(()=>{m.textContent='Código creado para '+name+'. Ya podés ingresar con ese código.'}).catch(e=>{m.textContent=e.message})
+}
+async function login(){
+  const community=$('community').value,c=$('code').value.trim(),name=$('adminName').value.trim(),m=$('loginmsg');
+  if(!CFG){m.textContent='Primero configurá la conexión (⚙️).';return}
+  m.textContent='Verificando…';await cargar();
+  user=null;
+  if(community==='__general__'){const g=findGeneral(name,c);if(g)user={role:'general',name:g.name}}
+  else if(community){const a=(DATA.admins[community]||[]).find(a=>a.code===c);if(a)user={role:'community',community,name:a.name};else if(c&&c===communityCode(community)){if(!name){m.textContent='Escribí tu nombre y apellido.';return}user={role:'community',community,name}}}
+  if(user){LS.setItem(SS,JSON.stringify({...user,code:c}));m.textContent='Acceso habilitado.'}
+  else m.textContent=community==='__general__'?'Nombre o código del administrador general incorrectos.':'No encontramos ese código en la comunidad seleccionada.';
+  $('code').value='';render()
+}
+function restoreSession(){
+  if(user){ // revalidar contra datos actuales
+    const code=(JSON.parse(LS.getItem(SS)||'{}')).code;
+    const ok=user.role==='general'?!!findGeneral(user.name,code):(code===communityCode(user.community)||(DATA.admins[user.community]||[]).some(a=>a.code===code));
+    if(!ok){user=null;LS.removeItem(SS)}return
+  }
+  try{const s=JSON.parse(LS.getItem(SS)||'null');if(!s)return;
+    if(s.role==='general'){const g=findGeneral(s.name,s.code);if(g)user={role:'general',name:g.name}}
+    else if(s.role==='community'){const a=(DATA.admins[s.community]||[]).find(a=>a.code===s.code);if(a)user={role:'community',community:s.community,name:a.name};else if(s.name&&s.code===communityCode(s.community))user={role:'community',community:s.community,name:s.name}}
+  }catch{}
+}
+function logout(){user=null;selected=null;LS.removeItem(SS);$('chosen').value='';$('loginmsg').textContent='';$('sendBox').innerHTML='';render()}
+
+/* ───── render ───── */
+function render(){
+  const recs=live();
+  $('legend').innerHTML=groups.map(g=>{const ex=numsOf(g).length-(g[2]-g[1]+1);return `<span class="tag" style="background:${g[3]};color:#111;${g[0]==='Sagrado Corazón'?'border:1px solid #ccc':''}">${esc(g[0])} · ${g[1]}–${g[2]}${ex?' +'+ex:''}</span>`}).join('');
+  let html='';
+  groups.forEach(g=>{
+    const nums=numsOf(g);
+    html+=`<div class="community-title">${esc(g[0])} <span class="pill">${nums.length} números</span></div><div class="grid">`;
+    for(const n of nums){
+      const r=recs[n],st=r?(r.status==='sold'?'sold':'reserved'):'available',label=r?(r.status==='sold'?'V':'R'):n;
+      html+=`<button class="num ${st} ${selected===n?'selected':''}" style="${st==='available'?`background:${g[3]};color:#111`:''}" onclick="pick(${n})" title="${n}${r?' · '+(r.status==='sold'?'Vendido':'Reservado')+(user&&canSee(g)?' por '+esc(r.by)+' — '+esc(r.name):''):' · Disponible'}">${label}</button>`
+    }html+='</div>'
+  });
+  $('boards').innerHTML=html;
+  const vals=Object.values(recs),paid=vals.filter(r=>r.status==='sold'),res=vals.filter(r=>r.status==='reserved').length;
+  $('availableCount').textContent=totalNums()-paid.length-res;$('reservedCount').textContent=res;$('soldCount').textContent=paid.length;
+  $('raised').textContent='$'+(paid.length*PRICE).toLocaleString('es-AR');
+  $('transferCount').textContent=paid.filter(r=>r.payment==='transferencia').length;$('cashCount').textContent=paid.filter(r=>r.payment==='efectivo').length;
+  const s=$('session');s.classList.toggle('hidden',!user);$('logoutBtn').classList.toggle('hidden',!user);$('loginForm').classList.toggle('hidden',!!user);
+  if(user)s.textContent=isGeneral()?'Sesión: '+user.name+' · ADMINISTRADOR GENERAL · Acceso a las 7 comunidades':'Sesión: '+user.name+' · '+user.community;
+  $('addCard').classList.toggle('hidden',!isGeneral());$('genCard').classList.toggle('hidden',!isGeneral());renderGenerals();
+  renderLista();renderSorteo()
+}
+function tab(id,el){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('on'));$('p-'+id).classList.add('on');el.classList.add('on')}
+
+/* ───── administración general ───── */
+function renderGenerals(){
+  const e=$('genList');if(e)e.textContent=generalList().map(g=>g.name).join(', ');
+  const cl=$('codesList');if(cl)cl.innerHTML=groups.map(g=>'<b>'+esc(g[0])+'</b>: <code>'+esc(communityCode(g[0]))+'</code>').join(' · ');
+  const cc=$('codeCom');if(cc&&!cc.options.length)cc.innerHTML=groups.map(g=>`<option value="${esc(g[0])}">${esc(g[0])}</option>`).join('')
+}
+async function setCommunityCode(){
+  if(!isGeneral())return;
+  const com=$('codeCom').value,nc=$('codeNew').value.trim();
+  if(nc.length<4){genMsg('El código debe tener al menos 4 caracteres.');return}
+  try{await mutate(d=>{
+    if(generalList(d).some(g=>g.code===nc))throw new Error('Ese código lo usa un administrador general. Elegí otro.');
+    if(groups.some(g=>g[0]!==com&&communityCode(g[0],d)===nc))throw new Error('Ese código ya lo usa otra comunidad.');
+    d.communityCodes[com]=nc});
+    $('codeNew').value='';genMsg('Código de '+com+' actualizado.')}catch(e){genMsg(e.message)}
+}
+function genMsg(t){$('genmsg').textContent=t}
+async function addGeneral(){
+  if(!isGeneral()){genMsg('No autorizado.');return}
+  const name=$('genName').value.trim(),code=$('genCode').value.trim();
+  if(!name||code.length<4){genMsg('Ingresá nombre y un código de al menos 4 caracteres.');return}
+  try{await mutate(d=>{
+    if(generalList(d).some(g=>g.code===code)||Object.values(d.admins).flat().some(a=>a.code===code))throw new Error('Ese código ya está utilizado. Elegí otro.');
+    d.generals.push({name,code})});
+    $('genName').value='';$('genCode').value='';genMsg(name+' ahora es administrador general.')}catch(e){genMsg(e.message)}
+}
+async function changeMyCode(){
+  if(!isGeneral()){return}
+  const nc=$('myNewCode').value.trim();
+  if(nc.length<4){genMsg('El código debe tener al menos 4 caracteres.');return}
+  const me=user.name.toLocaleLowerCase('es');
+  try{await mutate(d=>{
+    if(generalList(d).some(g=>g.code===nc)||Object.values(d.admins).flat().some(a=>a.code===nc))throw new Error('Ese código ya está utilizado. Elegí otro.');
+    const base=d.general||{name:'Hugo Asid',code:'0001'};
+    if(base.name.toLocaleLowerCase('es')===me)d.general={name:base.name,code:nc};
+    else{const g=d.generals.find(g=>g.name.toLocaleLowerCase('es')===me);if(g)g.code=nc;else d.generals.push({name:user.name,code:nc})}});
+    LS.setItem(SS,JSON.stringify({...user,code:nc}));$('myNewCode').value='';genMsg('Código actualizado.')}catch(e){genMsg(e.message)}
+}
+async function wipeAll(){
+  if(!isGeneral()){genMsg('No autorizado.');return}
+  if(!confirm('Se van a BORRAR todos los registros (reservas y ventas) y el sorteo. Los administradores y los números agregados se conservan. ¿Continuar?'))return;
+  if(prompt('Para confirmar escribí BORRAR')!=='BORRAR'){genMsg('Cancelado.');return}
+  try{await mutate(d=>{d.records={};d.sorteo=null});selected=null;$('chosen').value='';$('sendBox').innerHTML='';genMsg('Todos los registros y el sorteo fueron borrados.')}catch(e){genMsg(e.message)}
+}
+
+/* ───── agregar números ───── */
+async function addNumbers(){
+  const m=$('addmsg');
+  if(!isGeneral()){m.textContent='Solo los administradores generales pueden agregar números.';return}
+  const com=$('addCom').value,q=parseInt($('addQty').value);
+  if(!com||!(q>=1&&q<=100)){m.textContent='Elegí una cantidad entre 1 y 100.';return}
+  try{
+    const r=await mutate(d=>{let max=TOTAL;Object.keys(d.extra).forEach(k=>{max=Math.max(max,+k)});for(let i=1;i<=q;i++)d.extra[max+i]=com;return[max+1,max+q]});
+    m.textContent='Se agregaron '+q+' números a '+com+': del '+r[0]+' al '+r[1]+'.';toast('Números agregados a '+com)
+  }catch(e){m.textContent=e.message;toast(e.message,true)}
+}
+
+/* ───── WhatsApp al comprador ───── */
+function phoneWA(p){
+  let d=String(p||'').replace(/\D/g,'');
+  if(d.startsWith('54'))return d;
+  d=d.replace(/^0+/,'');
+  if(d.length===12){ // quitar el "15" de celulares
+    if(d.startsWith('11')&&d.slice(2,4)==='15')d=d.slice(0,2)+d.slice(4);
+    else if(d.slice(3,5)==='15')d=d.slice(0,3)+d.slice(5);
+    else if(d.slice(4,6)==='15')d=d.slice(0,4)+d.slice(6);
+  }
+  return '549'+d
+}
+function buyerMsg(n,r){
+  const head='🎄 ¡Hola '+r.name+'! Gracias por sumarte al *Gran Sorteo Mesa Navideña* de la Parroquia María Auxiliadora de Los Corralitos.\n\n';
+  if(r.status==='sold')return head+'✅ *Tu pago está confirmado*\n🔢 Número: *'+n+'* ('+r.community+')\n💳 Medio de pago: *'+(r.payment==='efectivo'?'Efectivo':'Transferencia')+'*\n💲 Importe: $4.000\n👤 Registrado por: '+r.by+'\n\n¡Mucha suerte! 🍀';
+  return head+'⏳ Te *reservamos el número '+n+'* ('+r.community+') por 2 horas.\nPara confirmarlo transferí $4.000 al alias *'+ALIAS+'* y avisanos por acá.\n\nRegistrado por: '+r.by
+}
+function waHref(n,r){return 'https://wa.me/'+phoneWA(r.phone)+'?text='+encodeURIComponent(buyerMsg(n,r))}
+function showSend(n){
+  const r=live()[n];if(!r){$('sendBox').innerHTML='';return}
+  $('sendBox').innerHTML=`<a class="wabtn" target="_blank" rel="noopener" href="${waHref(n,r)}">📲 Enviar ${r.status==='sold'?'comprobante':'reserva'} a ${esc(r.name)} por WhatsApp (nº ${n})</a><p class="note">Se abre WhatsApp con el mensaje listo; solo tocá “Enviar”. Si el número está mal, corregilo en WhatsApp.</p>`
+}
+
+/* ───── operaciones ───── */
+function pick(n){
+  const g=groupFor(n),r=live()[n];
+  if(user&&!canSee(g)){msg('Tu código no tiene permisos para esta comunidad.');return}
+  if(r&&!user){msg(r.status==='sold'?'Ese número ya está vendido.':'Ese número está reservado.');return}
+  if(r&&!isGeneral()&&r.status==='sold'){msg('Ese número ya está vendido.');return}
+  selected=n;$('chosen').value=n;$('sendBox').innerHTML='';
+  if(r){$('buyer').value=r.name||'';$('phone').value=r.phone||'';msg('Número '+n+': '+(r.status==='sold'?'VENDIDO':'RESERVADO')+' por '+r.by+'. '+(isGeneral()?'El administrador general puede eliminar el registro.':'Podés liberar la reserva.'));showSend(n)}
+  else msg('Número '+n+' seleccionado.');
+  render()
+}
+function ensure(){
+  if(!user){msg('Ingresá con un código de administrador.');return false}
+  if(selected===null){msg('Seleccioná primero un número disponible.');return false}
+  if(!canSee(groupFor(selected))){msg('No tenés permisos para esa comunidad.');return false}
+  return true
+}
+function buyerData(){
+  const name=$('buyer').value.trim(),phone=$('phone').value.trim();
+  if(!name){msg('Ingresá el nombre y apellido del comprador.');return null}
+  if(!phone){msg('Ingresá el teléfono del comprador.');return null}
+  return{name,phone}
+}
+function finish(n,t){selected=null;$('chosen').value='';$('buyer').value='';$('phone').value='';msg(t);render()}
+async function reserve(){
+  if(!ensure())return;const b=buyerData();if(!b)return;const n=selected;
+  try{await mutate(d=>{if(d.records[n])throw new Error('El número '+n+' ya no está disponible.');d.records[n]={...b,status:'reserved',expires:Date.now()+HOLD,community:groupFor(n)[0],by:user.name}});
+    finish(n,'Número '+n+' reservado por dos horas. Alias: '+ALIAS+' · Importe: $4.000.');showSend(n)}catch(e){msg(e.message);toast(e.message,true);cargar()}
+}
+async function confirmSale(payment){
+  if(!ensure())return;const b=buyerData();if(!b)return;const n=selected;
+  try{await mutate(d=>{const r=d.records[n];if(r&&r.status==='sold')throw new Error('El número '+n+' ya está vendido.');
+      d.records[n]={...b,status:'sold',payment,community:groupFor(n)[0],by:user.name,paidAt:new Date().toISOString()}});
+    finish(n,'Pago en '+payment+' registrado. Número '+n+' marcado como vendido.');showSend(n)}catch(e){msg(e.message);toast(e.message,true);cargar()}
+}
+async function releaseNum(){
+  if(!ensure())return;const n=selected;
+  try{await mutate(d=>{const r=d.records[n];if(!r||r.status!=='reserved')throw new Error('Ese número no tiene una reserva activa.');delete d.records[n]});$('sendBox').innerHTML='';finish(n,'Reserva liberada.')}
+  catch(e){msg(e.message);toast(e.message,true)}
+}
+async function deleteRecord(){
+  if(!isGeneral()){msg('Esta acción está reservada al administrador general.');return}
+  if(selected===null){msg('Seleccioná en la grilla el número cuyo registro querés eliminar.');return}
+  const n=selected,r=live()[n];if(!r){msg('Ese número ya está disponible.');return}
+  if(!confirm('¿Eliminar el registro del número '+n+' ('+(r.status==='sold'?'vendido':'reservado')+')? El número volverá a quedar DISPONIBLE.'))return;
+  try{await mutate(d=>{delete d.records[n]});$('sendBox').innerHTML='';finish(n,'Registro eliminado. El número '+n+' volvió a estar DISPONIBLE.')}catch(e){msg(e.message);toast(e.message,true)}
+}
+
+/* ───── lista ───── */
+function visibleRecords(){const recs=live();return Object.entries(recs).map(([n,r])=>({n:+n,...r})).filter(r=>canSee(groupFor(r.n))).sort((a,b)=>a.n-b.n)}
+function renderLista(){
+  const tb=$('tBody');
+  if(!user){tb.innerHTML='';$('listnote').textContent='Ingresá como administrador para ver los registros.';return}
+  const f=$('filtro').value.toLowerCase();let arr=visibleRecords();
+  if(f)arr=arr.filter(r=>[r.n,r.name,r.phone,r.by,r.community].join(' ').toLowerCase().includes(f));
+  $('listnote').textContent=arr.length?arr.length+' registro(s)':'Todavía no hay registros.';
+  tb.innerHTML=arr.map(r=>`<tr><td><b>${r.n}</b></td><td>${esc(r.community)}</td><td>${r.status==='sold'?'Vendido':'Reservado'}</td><td>${esc(r.name)}</td><td>${esc(r.phone)}</td><td>${esc(r.payment||'—')}</td><td>${esc(r.by)}</td><td style="white-space:nowrap"><a class="wabtn" target="_blank" rel="noopener" href="${waHref(r.n,r)}" title="Enviar por WhatsApp">📲</a> ${isGeneral()?`<button class="warn" onclick="selected=${r.n};deleteRecord()">Eliminar</button>`:''}</td></tr>`).join('')
+}
+function exportData(){
+  if(!user){toast('Ingresá como administrador.',true);return}
+  const rows=[['Numero','Comunidad','Estado','Comprador','Telefono','Medio de pago','Vendido por','Fecha de pago'],...visibleRecords().map(r=>[r.n,r.community,r.status,r.name,r.phone||'',r.payment||'',r.by,r.paidAt||''])];
+  const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(';')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='registros_mesa_navidenia.csv';a.click();URL.revokeObjectURL(a.href)
+}
+
+/* ───── sorteo: un ganador por comunidad ───── */
+function rnd(n){const a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;do{crypto.getRandomValues(a)}while(a[0]>=lim);return a[0]%n}
+async function sortear(){
+  if(!isGeneral()){toast('Solo el administrador general puede sortear.',true);return}
+  const recs=live(),win=[],sin=[];
+  groups.forEach(g=>{
+    const sold=Object.entries(recs).filter(([n,r])=>r.status==='sold'&&groupFor(+n)[0]===g[0]).map(([n,r])=>({n:+n,name:r.name,community:g[0]}));
+    if(!sold.length)sin.push(g[0]);else win.push(sold[rnd(sold.length)])
+  });
+  if(!win.length){toast('No hay números vendidos.',true);return}
+  if(DATA.sorteo&&!confirm('Ya hay un sorteo guardado. ¿Reemplazarlo por uno nuevo?'))return;
+  try{await mutate(d=>{d.sorteo={fecha:new Date().toISOString(),por:user.name,ganadores:win,sinVentas:sin}})}catch(e){toast(e.message,true)}
+}
+function renderSorteo(){
+  const s=DATA.sorteo,el=$('resSorteo');
+  if(!s){el.innerHTML='<p class="note">Todavía no se realizó el sorteo.</p>';return}
+  el.innerHTML=`<p class="note">Sorteo del ${new Date(s.fecha).toLocaleString('es-AR')}</p>`+s.ganadores.map(w=>`<div class="winner"><b>#${w.n}</b><div><div class="wc">🏆 ${esc(w.community)}</div><div>${esc(w.name)}</div></div></div>`).join('')+((s.sinVentas||[]).length?`<p class="note">Sin números vendidos (sin ganador): ${s.sinVentas.map(esc).join(', ')}.</p>`:'')
+}
+
+/* ───── compartir ───── */
+function ranges(a){const o=[];let s=null,p=null;for(const n of a){if(s===null){s=p=n}else if(n===p+1){p=n}else{o.push(s===p?''+s:s+'-'+p);s=p=n}}if(s!==null)o.push(s===p?''+s:s+'-'+p);return o.join(', ')}
+function availText(){
+  const recs=live();let t='🎄 *GRAN SORTEO MESA NAVIDEÑA*\nParroquia María Auxiliadora de Los Corralitos\n💲 $4.000 por número · Alias: '+ALIAS+'\n\n*Números disponibles:*\n';
+  groups.forEach(g=>{const free=numsOf(g).filter(n=>!recs[n]);t+='\n*'+g[0]+'* ('+free.length+'): '+(free.length?ranges(free):'agotados')});
+  return t
+}
+function shareWA(){window.open('https://wa.me/?text='+encodeURIComponent(availText()),'_blank')}
+async function copyAvail(){try{await navigator.clipboard.writeText(availText());toast('Disponibilidad copiada')}catch{prompt('Copiá el texto:',availText())}}
+
+
+/* ───── navegador interno (WhatsApp, Facebook, Instagram…) ───── */
+function inAppBrowser(){return /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|Messenger|Snapchat|; wv\)/i.test(navigator.userAgent)}
+function copyLink(){const u=location.href;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Enlace copiado. Pegalo en Chrome.')).catch(()=>prompt('Copiá este enlace y pegalo en Chrome:',u))}
+function checkInApp(){
+  if(!inAppBrowser()||!/^https?:$/.test(location.protocol))return;
+  $('inapp').classList.remove('hidden');
+  const a=$('inappIntent');
+  if(/Android/i.test(navigator.userAgent)){
+    a.href='intent://'+location.host+location.pathname+location.search+'#Intent;scheme='+location.protocol.replace(':','')+';package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(location.href)+';end';
+    a.classList.remove('hidden')
+  }
+}
+checkInApp();
+/* ───── arranque ───── */
+initCommunities();render();
+try{CFG=JSON.parse(LS.getItem(SK)||'null')}catch{}
+if(CFG&&CFG.key&&CFG.binId)startApp();else openSetup();
+</script></body></html>
