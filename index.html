@@ -124,7 +124,7 @@ td .wabtn{padding:5px 9px;font-size:12px}
 
 <div class="panel on" id="p-numeros">
 <section class="card"><h2 style="margin-top:0">Números por comunidad</h2><div class="legend" id="legend"></div>
-  <p class="note">Color = disponible · Gris = reservado por 2 horas · Gris oscuro = vendido. Se sincroniza solo cada minuto.</p><div id="boards"></div></section>
+  <p class="note">Color = disponible · Gris = reservado por 1 semana · Gris oscuro = vendido. Se sincroniza solo cada minuto.</p><div id="boards"></div></section>
 
 <section class="card"><h2 style="margin-top:0">Registrar una reserva o venta</h2>
   <p class="note">Seleccioná un número disponible en la grilla. Solo un administrador autorizado puede registrar la operación. Al registrar, aparece un botón para enviarle al comprador por WhatsApp su número y el medio de pago.</p>
@@ -133,7 +133,7 @@ td .wabtn{padding:5px 9px;font-size:12px}
   <div class="field"><label for="chosen">Número seleccionado</label><input id="chosen" readonly placeholder="Tocá un número disponible"></div></div>
   <div class="row" style="margin-top:10px"><div class="field"><label>Transferencia</label><input value="Alias: p.auxiliadora · $4.000" readonly></div></div>
   <div class="actions" style="margin-top:10px">
-    <button onclick="reserve()">Reservar por 2 horas</button><button onclick="confirmSale('transferencia')">Confirmar transferencia</button><button onclick="confirmSale('efectivo')">💵 Efectivo</button>
+    <button onclick="reserve()">Reservar por 1 semana</button><button onclick="confirmSale('transferencia')">Confirmar transferencia</button><button onclick="confirmSale('efectivo')">💵 Efectivo</button>
     <button class="secondary" onclick="releaseNum()">Liberar reserva</button><button class="warn" onclick="deleteRecord()">Eliminar registro (solo administrador general)</button></div>
   <p id="actionmsg" class="note"></p>
   <div id="sendBox"></div></section>
@@ -185,7 +185,7 @@ td .wabtn{padding:5px 9px;font-size:12px}
 
 <script>
 const BIN_API='https://api.jsonbin.io/v3',SK='mesaNavidadCfg_v1',SS='mesaNavidadSess_v1';
-const PRICE=4000,HOLD=2*60*60*1000,TOTAL=600,ALIAS='p.auxiliadora';
+const PRICE=4000,HOLD=7*24*60*60*1000,TOTAL=600,ALIAS='p.auxiliadora';
 const groups=[['Auxiliadora',1,200,'#45b96b'],['Presentación',201,300,'#ed5b58'],['Lourdes',301,400,'#a77ad5'],['Mediadora',401,450,'#f4d34f'],['Santa María',451,500,'#559ce8'],['Sagrado Corazón',501,550,'#ffffff'],['Las Lágrimas',551,600,'#f49a43']];
 const $=id=>document.getElementById(id);
 let LS;try{localStorage.getItem('x');LS=localStorage}catch(e){const _m={};LS={getItem:k=>_m[k]??null,setItem:(k,v)=>{_m[k]=String(v)},removeItem:k=>{delete _m[k]}}}
@@ -394,7 +394,7 @@ function phoneWA(p){
 function buyerMsg(n,r){
   const head='🎄 ¡Hola '+r.name+'! Gracias por sumarte al *Gran Sorteo Mesa Navideña* de la Parroquia María Auxiliadora de Los Corralitos.\n\n';
   if(r.status==='sold')return head+'✅ *Tu pago está confirmado*\n🔢 Número: *'+n+'* ('+r.community+')\n💳 Medio de pago: *'+(r.payment==='efectivo'?'Efectivo':'Transferencia')+'*\n💲 Importe: $4.000\n👤 Registrado por: '+r.by+'\n\n¡Mucha suerte! 🍀';
-  return head+'⏳ Te *reservamos el número '+n+'* ('+r.community+') por 2 horas.\nPara confirmarlo transferí $4.000 al alias *'+ALIAS+'* y avisanos por acá.\n\nRegistrado por: '+r.by
+  return head+'⏳ Te *reservamos el número '+n+'* ('+r.community+') por 1 semana.\nPara confirmarlo transferí $4.000 al alias *'+ALIAS+'* y avisanos por acá.\n\nRegistrado por: '+r.by
 }
 function waHref(n,r){return 'https://wa.me/'+phoneWA(r.phone)+'?text='+encodeURIComponent(buyerMsg(n,r))}
 function showSend(n){
@@ -429,7 +429,7 @@ function finish(n,t){selected=null;$('chosen').value='';$('buyer').value='';$('p
 async function reserve(){
   if(!ensure())return;const b=buyerData();if(!b)return;const n=selected;
   try{await mutate(d=>{if(d.records[n])throw new Error('El número '+n+' ya no está disponible.');d.records[n]={...b,status:'reserved',expires:Date.now()+HOLD,community:groupFor(n)[0],by:user.name}});
-    finish(n,'Número '+n+' reservado por dos horas. Alias: '+ALIAS+' · Importe: $4.000.');showSend(n)}catch(e){msg(e.message);toast(e.message,true);cargar()}
+    finish(n,'Número '+n+' reservado por una semana. Alias: '+ALIAS+' · Importe: $4.000.');showSend(n)}catch(e){msg(e.message);toast(e.message,true);cargar()}
 }
 async function confirmSale(payment){
   if(!ensure())return;const b=buyerData();if(!b)return;const n=selected;
